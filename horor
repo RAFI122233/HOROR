@@ -1,0 +1,203 @@
+index.html
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial;text-align:center}
+header{padding:18px;background:#180808;border-bottom:2px solid darkred}
+h1{color:#ff2929;letter-spacing:7px;font-size:36px}
+#game{max-width:650px;margin:15px auto;padding:15px}
+#room{height:290px;background:linear-gradient(#191919,#090909);border:2px solid #661010;display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;overflow:hidden}
+#room h2{font-size:35px;color:#ff2222;text-shadow:0 0 15px red}
+#room p{padding:10px}
+button{background:#850b0b;color:white;border:1px solid red;padding:13px 17px;margin:5px;border-radius:8px;font-weight:bold;cursor:pointer}
+button:active{background:#ff2222}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);max-width:300px;margin:15px auto}
+.controls button{font-size:20px}
+#message{min-height:65px;padding:15px;background:#171717;margin:12px 0;border-radius:8px}
+#stats{display:flex;justify-content:space-around;flex-wrap:wrap;padding:12px}
+#scare{display:none;position:fixed;inset:0;background:#650000;z-index:10;align-items:center;justify-content:center;flex-direction:column;animation:flash .15s infinite alternate}
+#scare h1{font-size:65px;color:white}
+#scare p{font-size:25px}
+@keyframes flash{from{background:#350000}to{background:#c00000}}
+#monster{font-size:75px}
+#start{position:fixed;inset:0;background:#050505;z-index:5;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:20px}
+.small{color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>MISBAR</h1>
+<p>🏫 SEKOLAH TERLARANG 👻</p>
+</header>
+
+<div id="start">
+<h1>MISBAR</h1>
+<h2>SEKOLAH TERLARANG</h2>
+<p>👹 AABI SI GENDERUWO</p>
+<p>🔴 UMI SI KUNTILANAK MERAH</p>
+<p class="small">Cari kunci dan kabur dari sekolah!</p>
+<button onclick="begin()">MULAI BERMAIN</button>
+</div>
+
+<div id="game">
+<div id="stats">
+<span>❤️ Nyawa: <b id="hp">3</b></span>
+<span>🔑 Kunci: <b id="key">0</b></span>
+<span>📍 <b id="position">Gerbang</b></span>
+</div>
+
+<div id="room">
+<h2 id="roomname">SEKOLAH MISBAR</h2>
+<div id="monster">🏫</div>
+<p id="description">Sekolah terlihat kosong...</p>
+</div>
+
+<div id="message">Cari kunci untuk membuka gerbang!</div>
+
+<div class="controls">
+<div></div>
+<button onclick="move('depan')">⬆️</button>
+<div></div>
+<button onclick="move('kiri')">⬅️</button>
+<button onclick="move('belakang')">⬇️</button>
+<button onclick="move('kanan')">➡️</button>
+</div>
+
+<button onclick="search()">🔍 CARI BENDA</button>
+<button onclick="hide()">🙈 BERSEMBUNYI</button>
+<button onclick="escape()">🚪 BUKA GERBANG</button>
+<p class="small">Gunakan tombol arah untuk menjelajahi sekolah.</p>
+</div>
+
+<div id="scare">
+<h1>AAAAAA!!</h1>
+<div id="scareface" style="font-size:120px">👻</div>
+<p id="scaretext">UMI MENEMUKANMU!</p>
+<button onclick="closeScare()">LANJUTKAN</button>
+</div>
+
+<script>
+let hp=3,key=0,place=0,started=false;
+let rooms=["Gerbang","Lorong","Kelas 7A","Perpustakaan","Toilet","Ruang Kepala Sekolah"];
+let descriptions=[
+"Pintu sekolah terkunci. Kamu harus menemukan kunci!",
+"Lorong gelap. Ada suara langkah kaki besar...",
+"Kelas kosong. Ada sesuatu di papan tulis.",
+"Buku tua menyimpan rahasia AABI.",
+"Cermin toilet bergerak sendiri...",
+"Meja kepala sekolah menyimpan sesuatu."
+];
+let found=[false,false,false,false,false,false];
+let monster="🏫";
+let safe=false;
+
+function begin(){
+ document.getElementById("start").style.display="none";
+ started=true;
+ update();
+ randomEvent();
+}
+
+function update(){
+ document.getElementById("hp").textContent=hp;
+ document.getElementById("key").textContent=key;
+ document.getElementById("position").textContent=rooms[place];
+ document.getElementById("roomname").textContent=rooms[place].toUpperCase();
+ document.getElementById("description").textContent=descriptions[place];
+ document.getElementById("monster").textContent=monster;
+}
+
+function say(t){
+ document.getElementById("message").textContent=t;
+}
+
+function move(direction){
+ if(!started||hp<=0)return;
+ let delta=direction==="depan"?1:direction==="belakang"?-1:direction==="kanan"?2:-2;
+ place=Math.max(0,Math.min(5,place+delta));
+ monster="🏫";
+ update();
+ say("Kamu berjalan ke "+rooms[place]+". Tetap waspada!");
+ randomEvent();
+}
+
+function search(){
+ if(!started||hp<=0)return;
+ if(!found[place]){
+  found[place]=true;
+  if(place===3){
+   say("📖 Kamu menemukan buku rahasia tentang AABI!");
+  }else if(place===5){
+   key++;
+   say("🔑 KAMU MENEMUKAN KUNCI GERBANG!");
+  }else{
+   say("Kamu menemukan petunjuk misterius...");
+  }
+ }else{
+  say("Tidak ada benda lain di sini.");
+ }
+ update();
+ randomEvent();
+}
+
+function randomEvent(){
+ if(Math.random()<0.27){
+  setTimeout(()=>{
+   if(!started||hp<=0)return;
+   if(Math.random()<0.55){
+    monster="👹";
+    update();
+    scare("👹","AABI MENGEJARMU!");
+   }else{
+    scare("👩🏻‍🦰","UMI MUNCUL TIBA-TIBA!");
+   }
+  },500);
+ }
+}
+
+function scare(face,message){
+ document.getElementById("scareface").textContent=face;
+ document.getElementById("scaretext").textContent=message;
+ document.getElementById("scare").style.display="flex";
+}
+
+function closeScare(){
+ document.getElementById("scare").style.display="none";
+ hp--;
+ update();
+ if(hp<=0)gameOver();
+ else say("Kamu terkena serangan hantu! Nyawa berkurang.");
+}
+
+function hide(){
+ if(!started||hp<=0)return;
+ if(Math.random()<0.65){
+  say("Kamu berhasil bersembunyi! Hantu melewatimu.");
+ }else{
+  say("Aduh! Hantu menemukan tempat persembunyianmu!");
+  hp--;
+  update();
+  if(hp<=0)gameOver();
+ }
+}
+
+function escape(){
+ if(key>0){
+  started=false;
+  document.getElementById("room").innerHTML="<h2>🏆 KAMU SELAMAT!</h2><p>Kamu berhasil kabur dari sekolah MISBAR!</p>";
+  say("TAMAT! Tapi AABI dan UMI masih ada di sekolah...");
+  document.querySelector(".controls").style.display="none";
+ }else{
+  say("Gerbang masih terkunci! Cari kunci di ruang kepala sekolah.");
+ }
+}
+
+function gameOver(){
+ started=false;
+ document.getElementById("room").innerHTML="<h2>GAME OVER</h2><p>👹 AABI DAN UMI MENANGKAPMU!</p>";
+ say("Kamu menjadi penghuni baru sekolah MISBAR...");
+ document.querySelector(".controls").style.display="none";
+}
+</script>
+</body>
+</html>
